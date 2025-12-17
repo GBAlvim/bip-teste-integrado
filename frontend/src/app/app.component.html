@@ -1,0 +1,119 @@
+<div class="container mt-4">
+  <h2 class="text-center mb-4">Sistema de Benefícios</h2>
+
+  <div *ngIf="mensagem" class="alert" [ngClass]="erro ? 'alert-danger' : 'alert-success'">
+    {{ mensagem }}
+  </div>
+
+  <div class="row">
+    <div class="col-md-12 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Lista de Benefícios</h5>
+          <button class="btn btn-sm btn-light" (click)="carregarDados()">Atualizar Lista</button>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Descrição</th>
+              <th>Saldo</th>
+              <th class="text-end">Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let b of beneficios">
+              <td>{{ b.id }}</td>
+              <td>{{ b.nome }}</td>
+              <td><small class="text-muted">{{ b.descricao }}</small></td>
+              <td [class.text-danger]="b.valor < 0" [class.text-success]="b.valor > 0">
+                <strong>{{ b.valor | currency:'BRL' }}</strong>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary me-2" (click)="editarBeneficio(b)" title="Editar">
+                  ✏️
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="excluirBeneficio(b.id)" title="Excluir">
+                  🗑️
+                </button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header text-white" [ngClass]="novoBeneficio.id ? 'bg-warning' : 'bg-secondary'">
+          {{ novoBeneficio.id ? '✏️ Editando Benefício' : '➕ Novo Benefício' }}
+        </div>
+
+        <div class="card-body">
+          <form (ngSubmit)="salvarBeneficio()">
+            <div class="mb-2">
+              <label class="form-label">Nome</label>
+              <input type="text" class="form-control" [(ngModel)]="novoBeneficio.nome" name="novoNome" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Descrição</label>
+              <input type="text" class="form-control" [(ngModel)]="novoBeneficio.descricao" name="novoDesc">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Saldo</label>
+              <input type="number" class="form-control" [(ngModel)]="novoBeneficio.valor" name="novoValor" required>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn w-100" [ngClass]="novoBeneficio.id ? 'btn-warning' : 'btn-secondary'">
+                {{ novoBeneficio.id ? 'Salvar Alterações' : 'Cadastrar' }}
+              </button>
+
+              <button type="button" *ngIf="novoBeneficio.id" class="btn btn-outline-secondary" (click)="limparFormulario()">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-success text-white">
+          💸 Realizar Transferência
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="realizarTransferencia()">
+            <div class="row">
+              <div class="col-6 mb-3">
+                <label class="form-label">De (Origem)</label>
+                <select class="form-select" [(ngModel)]="transferencia.origemId" name="origem">
+                  <option [ngValue]="0" disabled>Selecione...</option>
+                  <option *ngFor="let b of beneficios" [ngValue]="b.id">{{ b.nome }}</option>
+                </select>
+              </div>
+              <div class="col-6 mb-3">
+                <label class="form-label">Para (Destino)</label>
+                <select class="form-select" [(ngModel)]="transferencia.destinoId" name="destino">
+                  <option [ngValue]="0" disabled>Selecione...</option>
+                  <option *ngFor="let b of beneficios" [ngValue]="b.id">{{ b.nome }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Valor (R$)</label>
+              <input type="number" class="form-control" [(ngModel)]="transferencia.valor" name="valorTransf">
+            </div>
+            <button type="submit" class="btn btn-success w-100">Transferir</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
